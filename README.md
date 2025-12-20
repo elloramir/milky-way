@@ -6,4 +6,8 @@
 - [ ] Locking text box
 - [ ] Image from [clipboard](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard)
 - [ ] Focal zoom and drag the board
-- 
+
+
+### TODO
+- [ ] Move container and keep the bounds from body
+- [ ] Scale is changing the text card offset

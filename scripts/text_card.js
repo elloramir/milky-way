@@ -5,10 +5,11 @@ class TextCard {
 
 	static IMAGE = createEmptyImage();
 
-	constructor(x, y) {
+	constructor(x, y, board) {
 		const template = document.getElementById("text-card");
 		const content = template.content;
 		
+		this.board = board;
 		this.element = document.importNode(content, true);
 		this.input = this.element.querySelector(".content-input");
 		this.card = this.element.querySelector(".text-card");
@@ -31,8 +32,8 @@ class TextCard {
 	startDrag(event) {
 		const rect = this.card.getBoundingClientRect();
 
-		this.xBeforeDrag = event.clientX - rect.left;
-		this.yBeforeDrag = event.clientY - rect.top;
+		this.xBeforeDrag = (event.clientX - rect.left + this.board.offsetX);
+		this.yBeforeDrag = (event.clientY - rect.top + this.board.offsetY);
 
 		// Disable ghost image
 		event.dataTransfer.setDragImage(TextCard.IMAGE, 0, 0);
