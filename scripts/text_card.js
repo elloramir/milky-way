@@ -30,10 +30,14 @@ class TextCard {
 	}
 
 	startDrag(event) {
-		const rect = this.card.getBoundingClientRect();
+		this.board.liftTextCard(this);
 
-		this.xBeforeDrag = (event.clientX - rect.left + this.board.offsetX);
-		this.yBeforeDrag = (event.clientY - rect.top + this.board.offsetY);
+		// Calculate the relative position where we clicked on card before drag
+		const cardLeft = parseFloat(this.card.style.left) || 0;
+		const cardTop = parseFloat(this.card.style.top) || 0;
+
+		this.xBeforeDrag = (event.clientX - this.board.offsetX) / this.board.scale - cardLeft;
+		this.yBeforeDrag = (event.clientY - this.board.offsetY) / this.board.scale - cardTop;
 
 		// Disable ghost image
 		event.dataTransfer.setDragImage(TextCard.IMAGE, 0, 0);
@@ -48,8 +52,8 @@ class TextCard {
 
 		// I did not found a better solution, fell free to make a PR ¯\_(ツ)_/¯
 		if (clientX !== 0 && clientY !== 0) {
-			const x = clientX - this.xBeforeDrag;
-			const y = clientY - this.yBeforeDrag;
+			const x = (clientX - this.board.offsetX) / this.board.scale - this.xBeforeDrag;
+			const y = (clientY - this.board.offsetY) / this.board.scale - this.yBeforeDrag;
 
 			this.setPosition(x, y);
 		}

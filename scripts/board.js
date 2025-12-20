@@ -3,8 +3,12 @@ import TextCard from "./text_card.js";
 const body = document.body;
 
 export default class Board {
+
+	static MIN_ZOOM = 0.3;
+	static MAX_ZOOM = 3.0;
+
 	constructor() {
-		this.notes = new Array();
+		this.cards = new Array();
 		this.xBeforeMove = 0;
 		this.yBeforeMove = 0;
 
@@ -14,6 +18,9 @@ export default class Board {
 
 		this.isMovingAllowed = false;
 		this.isMoving = false;
+
+		this.boardContainer = document.getElementById("board-container");
+		this.boardCanvas = document.getElementById("board-canvas");
 
 		body.addEventListener("dblclick", this.createTextCard.bind(this));
 		body.addEventListener("click", this.unselectAll.bind(this));
@@ -27,15 +34,30 @@ export default class Board {
 	}
 
 	zoom(event) {
+		// Prevent default window event
 		if (event.ctrlKey || event.metaKey) {
 			event.preventDefault();
-		
-			const zoomValue = event.deltaY * -0.002;
-			const zoom = this.scale + zoomValue;
-			const zoomClamped = Math.max(0.3, Math.min(3, zoom));
-			this.scale = zoomClamped;
-			this.updateTransform();
 		}
+
+		// Get mouse position
+		const mouseX = event.clientX;
+		const mouseY = event.clientY;
+
+		// Get the point in canvas coordinates before zoom
+		const canvasX = (mouseX - this.offsetX) / this.scale;
+		const canvasY = (mouseY - this.offsetY) / this.scale;
+
+		// Apply zoom
+		const zoomValue = event.deltaY * -0.002;
+		const zoom = this.scale + zoomValue;
+		const zoomClamped = Math.max(Board.MIN_ZOOM, Math.min(Board.MAX_ZOOM, zoom));
+		this.scale = zoomClamped;
+
+		// Adjust offset so the point stays under the mouse
+		this.offsetX = mouseX - canvasX * this.scale;
+		this.offsetY = mouseY - canvasY * this.scale;
+
+		this.updateTransform();
 	}
 
 	pressKey(event) {
@@ -87,23 +109,25 @@ export default class Board {
 	}
 
 	updateTransform() {
-		body.style.transform = `translate(${this.offsetX}px, ${this.offsetY}px) scale(${this.scale})`;
+		this.boardCanvas.style.transform = `translate(${this.offsetX}px, ${this.offsetY}px) scale(${this.scale})`;
 	}
 
 	createTextCard(event) {
-		// Ignore clicks from places other than the body stage
-		if (event.target !== document.body) {
+		// Ignore clicks from places other than the board container
+		if (event.target !== this.boardContainer && event.target !== this.boardCanvas) {
 			event.preventDefault();
 			return;
 		}
 		
 		// Adjust coordinates considering offset and scale
 		const x = (event.clientX - this.offsetX) / this.scale;
-		const y = (event.clientY - this.offsetY) / this.scale;
-		
+		const y = (event.clientY - this.offsetY) / this.scale;		
 		const textCard = new TextCard(x, y, this);
-		this.notes.push(textCard);
-		body.append(textCard.element);
+
+
+		this.cards.push(textCard);
+		this.liftTextCard(textCard);
+		this.boardCanvas.append(textCard.element);
 	}
 
 	unselectAll(event) {
@@ -111,5 +135,12 @@ export default class Board {
 		if (event.target == body) {
 			document.activeElement.blur();
 		}
+	}
+
+	liftTextCard(textCard) {
+		for (const other of this.cards) {
+			other.card.style.zIndex = "0";
+		}
+		textCard.card.style.zIndex = "1";
 	}
 }
