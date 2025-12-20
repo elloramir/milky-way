@@ -1,4 +1,4 @@
-import TextCard from "/scripts/text_card.js";
+import TextCard from "./text_card.js";
 
 const body = document.body;
 

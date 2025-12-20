@@ -1,3 +1,3 @@
-import Board from "/scripts/board.js";
+import Board from "./board.js";
 
 window.onload = () => (new Board());

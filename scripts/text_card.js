@@ -1,4 +1,4 @@
-import { createEmptyImage } from "/scripts/utils.js";
+import { createEmptyImage } from "./utils.js";
 
 export default
 class TextCard {
