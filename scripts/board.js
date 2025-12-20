@@ -26,7 +26,7 @@ export default class Board {
 		body.addEventListener("click", this.unselectAll.bind(this));
 		body.addEventListener("mousedown", this.moveStart.bind(this));
 		body.addEventListener("mouseup", this.moveEnd.bind(this));
-		body.addEventListener("mousemove", this.moveMove.bind(this));
+		body.addEventListener("mousemove", this.moving.bind(this));
 		body.addEventListener("wheel", this.zoom.bind(this), { passive: false });
 
 		document.addEventListener("keydown", this.pressKey.bind(this));
@@ -87,7 +87,7 @@ export default class Board {
 		this.isMoving = false;
 	}
 
-	moveMove(event) {
+	moving(event) {
 		if (this.isMoving) {
 			const deltaX = event.clientX - this.xBeforeMove;
 			const deltaY = event.clientY - this.yBeforeMove;

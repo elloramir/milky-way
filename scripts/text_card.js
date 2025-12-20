@@ -30,6 +30,12 @@ class TextCard {
 	}
 
 	startDrag(event) {
+		// Does not drag card if we are trying to move the board
+		if (this.board.isMovingAllowed) {
+			event.preventDefault();
+			return;
+		}
+
 		this.board.liftTextCard(this);
 
 		// Calculate the relative position where we clicked on card before drag
